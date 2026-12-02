@@ -58,6 +58,25 @@ class Blackboard:
                         sg["owner"] = owner
             self._save()
 
+    def claim_subgoal(self, sg_id, owner):
+        """Claim an open subgoal for `owner`. No-op (returns False) if it's
+        already claimed/done, so two agents can't both think they own it."""
+        with self.lock:
+            for sg in self.state["subgoals"]:
+                if sg["id"] == sg_id and sg["status"] == "open":
+                    sg["status"] = "in_progress"
+                    sg["owner"] = owner
+                    self._save()
+                    return True
+            return False
+
+    def complete_subgoal(self, sg_id):
+        with self.lock:
+            for sg in self.state["subgoals"]:
+                if sg["id"] == sg_id:
+                    sg["status"] = "done"
+            self._save()
+
     def post_message(self, sender, text):
         with self.lock:
             self.state["messages"].append(
@@ -65,10 +84,11 @@ class Blackboard:
             )
             self._save()
 
-    def log_action(self, agent, action, args, result):
+    def log_action(self, agent, action, args, result, reasoning=""):
         with self.lock:
             self.state["action_log"].append(
-                {"time": time.time(), "agent": agent, "action": action, "args": args, "result": result}
+                {"time": time.time(), "agent": agent, "action": action, "args": args,
+                 "result": result, "reasoning": reasoning}
             )
             self._save()
 
