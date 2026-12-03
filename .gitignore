@@ -23,3 +23,10 @@ node_modules/
 
 # macOS
 .DS_Store
+
+# Video scripts (drafts, not published yet)
+video-scripts/
+
+# Homework: real lab hosts/credentials, never commit
+8 Adversarial Threats/ai agent swarm/config_local.py
+8 Adversarial Threats/ai agent swarm/*_board.json
