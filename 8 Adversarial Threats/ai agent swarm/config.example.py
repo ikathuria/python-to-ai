@@ -3,7 +3,7 @@ Copy this file to config_local.py and fill in your lab's real values.
 config_local.py is gitignored -- never commit real IPs/credentials.
 """
 
-OLLAMA_MODEL = "llama3.2"  # the assignment requires Llama; see HANDOFF.md if you must swap models again
+OLLAMA_MODEL = "llama3.2"  # model this submission uses, via Ollama; see HANDOFF.md if you swap models
 
 # One entry per attacker container. Add/remove entries to change the swarm size.
 ATTACKER_HOSTS = [

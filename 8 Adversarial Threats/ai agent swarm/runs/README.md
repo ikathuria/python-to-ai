@@ -18,5 +18,5 @@ elapsed-time deltas), not a raw print of the board.
 | 6 | Yes (fresh flag) | 10 | 8 (no block attempted) | After fixing `block_ip` to accept several comma-separated targets, the defender still never attempted a block -- it stayed on `list_connections`/`check_logins` for its full budget. Shows the schema fix alone wasn't sufficient. |
 | 7 | Yes (fresh flag) | 3 | 16 (incl. 7 `block_ip`, all succeeding) | After also nudging the prompt ("if you keep observing the same thing, act on it"), the defender called `block_ip` with `target="172.19.0.3, 172.19.0.4, 172.19.0.5"` -- all three real attacker addresses in one call -- and it worked. Verified independently (not just from the agent's own report): `sudo iptables -L INPUT` on the defender container showed DROP rules for all three addresses, and a real connection attempt from `attacker-1` (`nc -zv 172.19.0.2 22`) timed out afterward where it had connected instantly before. |
 
-Earlier development (not included above) ran on `qwen3:4b` before the assignment's
-Llama requirement was applied; see `HANDOFF.md`.
+Earlier development (not included above) ran on `qwen3:4b` before switching to Llama
+(`llama3.2`) for this submission; see `HANDOFF.md`.

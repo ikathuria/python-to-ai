@@ -100,7 +100,8 @@ before the due date; see the update below.
 
 ## Update: switched to Llama, 5 real runs, 2 real bugs found and fixed
 
-The assignment requires Ollama running Llama, not qwen3:4b (which the earlier runs above used).
+Switched the model to Ollama running Llama (llama3.2), not qwen3:4b (which the earlier runs above
+used) -- a deliberate choice, not an assignment requirement.
 Rebuilt the lab on the homelab (fresh containers, fresh flag each run, `llama3.2` pulled) and made
 code changes beyond the model swap:
 
