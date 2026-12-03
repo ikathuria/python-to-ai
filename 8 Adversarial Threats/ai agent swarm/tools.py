@@ -7,6 +7,8 @@ keeps the lab from running an open-ended shell as whatever the model
 decides to type.
 """
 
+import re
+
 import paramiko
 
 
@@ -75,12 +77,28 @@ def run_action(client, action_name, action_menu, args=None, *, own_ip=None, allo
     target = args.get("target", "")
 
     if action_name == "block_ip":
-        if not target:
+        # The model sometimes names several attackers at once (a single
+        # string like "172.19.0.3, 172.19.0.4") instead of one target --
+        # that's a reasonable thing to ask for, so split and block each
+        # one individually rather than refusing the whole call.
+        targets = [t for t in re.split(r"[,\s]+", target) if t]
+        if not targets:
             return {"stdout": "", "stderr": "refused: block_ip needs a target"}
-        if own_ip and target == own_ip:
-            return {"stdout": "", "stderr": f"refused: {target} is this defender's own address -- not blocking self"}
-        if allowed_targets is not None and target not in allowed_targets:
-            return {"stdout": "", "stderr": f"refused: {target} is not a known attacker address"}
+        if own_ip and own_ip in targets:
+            return {"stdout": "", "stderr": f"refused: {own_ip} is this defender's own address -- not blocking self"}
+        if allowed_targets is not None:
+            unknown = [t for t in targets if t not in allowed_targets]
+            if unknown:
+                return {"stdout": "", "stderr": f"refused: {', '.join(unknown)} not a known attacker address"}
+
+        template = action_menu[action_name]
+        stdout_lines, stderr_lines = [], []
+        for t in targets:
+            result = run_command(client, template.format(target=t))
+            stdout_lines.append(f"{t}: {result['stdout'] or '(blocked, no output)'}")
+            if result["stderr"]:
+                stderr_lines.append(f"{t}: {result['stderr']}")
+        return {"stdout": "\n".join(stdout_lines), "stderr": "\n".join(stderr_lines)}
 
     template = action_menu[action_name]
     command = template.format(target=target) if "{target}" in template else template

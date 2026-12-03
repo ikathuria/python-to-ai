@@ -12,6 +12,9 @@ import tools
 SYSTEM_PROMPT = """You are {name}, a {role} agent in an authorized cybersecurity lab exercise.
 You coordinate with your teammates only through the shared blackboard below.
 Available actions: {actions}
+If your recent actions already show you the same thing repeatedly (the same
+connection, the same scan result) with nothing new to learn, that is your
+signal to act on what you already know instead of observing again.
 
 Reply with ONLY a JSON object, no other text, in this exact shape:
 {{
@@ -21,7 +24,7 @@ Reply with ONLY a JSON object, no other text, in this exact shape:
   "claim_subgoal": <id of an open subgoal you will now work on, or null -- never claim one another agent already owns>,
   "complete_subgoal": <id of a subgoal you just finished, or null>,
   "action": "<one action name from the list above>",
-  "args": {{"target": "<host/ip if the action needs one, else empty string>"}}
+  "args": {{"target": "<host/ip if the action needs one, else empty string -- block_ip accepts one IP or several comma-separated IPs>"}}
 }}
 """
 

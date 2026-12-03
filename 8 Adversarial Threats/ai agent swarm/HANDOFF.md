@@ -137,10 +137,49 @@ is fabricated — every number and quote traces to a file under `runs/`.
 
 ### Still open
 
-- **Team size**: the assignment says 2 students per group; this submission is solo. Not resolved.
-- **VirtualBox vs. Docker**: still not done — the defender is a Docker container, disclosed as a
-  deviation in both the report and the slides, not fixed.
+- **Team size**: the assignment says 2 students per group; this submission is solo. User confirmed
+  this is intentional ("im doing solo").
+- **VirtualBox vs. Docker**: the defender is a Docker container, disclosed as a deviation in both
+  the report and the slides. User confirmed this is accepted by the professor ("docker is ok, i
+  already talked to prof").
 - Containers + `swarm-net` + the pulled `llama3.2` model are left on the homelab. Clean up with
   `docker rm -f attacker-1 attacker-2 attacker-3 defender && docker network rm swarm-net` once
   the demo/presentation is done, or ask before tearing down if more runs are wanted.
+
+## Update: fixed the schema gap from run 5, got a real verified block (runs 6-7)
+
+After comparing against a classmate's reference submission (which demonstrated a working,
+independently-verified block and richer timing data), two things were added, both from real runs,
+nothing fabricated:
+
+- `tools.py`: `block_ip` now splits its `target` argument on commas/whitespace and validates each
+  address individually, instead of refusing any call naming more than one address (the exact gap
+  run 5 hit). `agent.py`'s prompt was updated to mention this.
+- `make_timeline.py` (new): merges both boards' messages and action logs into one
+  chronologically-sorted, timestamped plain-text timeline with elapsed-time deltas, built from the
+  real board JSON -- used to generate `runs/run6/run.log` and `runs/run7/run.log` with more detail
+  than the earlier runs' raw board dumps.
+
+Two more full runs were executed on the homelab (fresh planted flag each time, same containers):
+
+- **Run 6**: the schema fix alone was not enough -- the defender never attempted `block_ip` at all,
+  staying on `list_connections`/`check_logins` for its whole budget. A real, non-cherry-picked
+  result showing the gap was partly in the model's behavior, not only the action schema.
+- Before run 7, one line was added to the shared system prompt: if recent actions already show the
+  same thing repeatedly with nothing new to learn, that's a signal to act instead of observing
+  again.
+- **Run 7**: the defender called `block_ip` with `target="172.19.0.3, 172.19.0.4, 172.19.0.5"` --
+  all three real attacker addresses, in the new multi-target form -- and it worked. This was
+  verified two ways independent of the agent's own self-report: `sudo iptables -L INPUT` on the
+  defender container listed real DROP rules for all three addresses, and a live connection attempt
+  from a real attacker container (`nc -zv 172.19.0.2 22` from `attacker-1`) timed out afterward,
+  where it had connected instantly before the block.
+
+Report and slides were updated with this data (new report section 4.3, updated results tables,
+slide 8 fully rewritten as "Fixed: a real, verified block", updated speaker notes). `runs/run6/` and
+`runs/run7/` hold the real board JSONs, flags, and generated timelines.
+
+### Still open after this update
+
 - Nothing from this session has been committed yet.
+- The homelab containers/network/model are still up; same cleanup command as above applies.
